@@ -1,15 +1,26 @@
-const CACHE_NAME = 'darija-cache-v1';
+const CACHE_NAME = 'darija-cache-v2';
+const AUDIO_ASSETS = [];
+for(let d = 1; d <= 21; d++){
+  for(let p = 1; p <= 4; p++){
+    AUDIO_ASSETS.push(`./audio/jour${d}-${p}.mp3`);
+  }
+}
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  ...AUDIO_ASSETS
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      // On utilise cache.add un par un (pas addAll) : un seul fichier audio
+      // manquant ou en erreur ne doit pas empêcher la mise en cache du reste.
+      Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {})))
+    )
   );
   self.skipWaiting();
 });

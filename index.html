@@ -716,6 +716,34 @@ function speakArabic(text){
 }
 
 /* ---------------------------------------------------------
+   AUDIO PRE-ENREGISTRE (darija marocain) + repli sur speakArabic
+--------------------------------------------------------- */
+function audioSrcFor(dayNum, phraseIdx){
+  return `audio/jour${dayNum}-${phraseIdx}.mp3`;
+}
+function playPhrase(dayNum, phraseIdx, text){
+  const audio = new Audio(audioSrcFor(dayNum, phraseIdx));
+  let fellBack = false;
+  const fallback = () => { if(fellBack) return; fellBack = true; speakArabic(text); };
+  audio.addEventListener('error', fallback);
+  audio.play().catch(fallback);
+}
+function fallbackSpeakArabicSeq(text, rate, onEnd){
+  if(!('speechSynthesis' in window)){ if(onEnd) onEnd(); return; }
+  if(!ttsWarned){
+    ttsWarned = true;
+    showToast("🔊 Fichier audio marocain introuvable pour au moins une phrase — lecture de secours avec une voix arabe standard.", true);
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice('ar');
+  if(v) u.voice = v;
+  u.lang = v ? v.lang : 'ar';
+  u.rate = rate || 0.8;
+  u.onend = onEnd;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------------------------------------------------------
    TOAST
 --------------------------------------------------------- */
 function showToast(msg, sticky){
@@ -800,7 +828,7 @@ function renderSession(dayNum, opts){
             <div class="vocab-row">${vocabHtml}</div>
             <div class="audio-row">
               <button class="audio-btn" id="audioBtn" aria-label="Écouter">🔊</button>
-              <div class="audio-caption">Écouter (approximatif)</div>
+              <div class="audio-caption">Écouter (voix marocaine)</div>
             </div>
           </div>
         </div>
@@ -819,7 +847,7 @@ function renderSession(dayNum, opts){
     };
     document.getElementById('audioBtn').onclick = (e)=>{
       e.stopPropagation();
-      speakArabic(p.ar);
+      playPhrase(dayNum, idx+1, p.ar);
     };
     document.getElementById('prevBtn').onclick = ()=>{ idx = Math.max(0, idx-1); draw(); };
     document.getElementById('nextBtn').onclick = ()=>{
@@ -907,7 +935,10 @@ function buildCarQueue(mode){
     days = DAYS;
   }
   carQueue = [];
-  days.forEach(d => d.phrases.forEach(p => carQueue.push(p)));
+  days.forEach(d => {
+    const dayNum = DAYS.indexOf(d) + 1;
+    d.phrases.forEach((p, pi) => carQueue.push(Object.assign({}, p, {_day: dayNum, _idx: pi+1})));
+  });
   carIndex = 0;
   updateCarModeButtons();
   updateCarUI();
@@ -937,19 +968,39 @@ function updateCarUI(){
   btn.textContent = carPlaying ? '⏸' : '▶';
 }
 
-function speakSequence(items, onDone){
+let carCurrentAudio = null;
+
+function playAudioStep(step, done){
+  const audio = new Audio(step.src);
+  audio.playbackRate = step.playbackRate || 1;
+  carCurrentAudio = audio;
+  let fellBack = false;
+  const fallback = () => {
+    if(fellBack) return; fellBack = true;
+    fallbackSpeakArabicSeq(step.text, step.rate, done);
+  };
+  audio.addEventListener('error', fallback);
+  audio.addEventListener('ended', ()=>{ if(carCurrentAudio===audio) carCurrentAudio=null; done(); });
+  audio.play().catch(fallback);
+}
+
+function playCarSteps(steps, onDone){
   let i = 0;
   function next(){
     if(!carPlaying) return;
-    if(i >= items.length){ onDone(); return; }
-    const it = items[i];
-    const u = new SpeechSynthesisUtterance(it.text);
-    const v = pickVoice(it.lang);
-    if(v) u.voice = v;
-    u.lang = v ? v.lang : (it.lang==='ar' ? 'ar' : 'fr-FR');
-    u.rate = it.rate || 0.95;
-    u.onend = ()=>{ i++; setTimeout(next, 350); };
-    window.speechSynthesis.speak(u);
+    if(i >= steps.length){ onDone(); return; }
+    const step = steps[i];
+    if(step.type === 'audio'){
+      playAudioStep(step, ()=>{ i++; setTimeout(next, 350); });
+    } else {
+      const u = new SpeechSynthesisUtterance(step.text);
+      const v = pickVoice(step.lang);
+      if(v) u.voice = v;
+      u.lang = v ? v.lang : (step.lang==='ar' ? 'ar' : 'fr-FR');
+      u.rate = step.rate || 0.95;
+      u.onend = ()=>{ i++; setTimeout(next, 350); };
+      window.speechSynthesis.speak(u);
+    }
   }
   next();
 }
@@ -963,11 +1014,15 @@ function carPlayFrom(i){
   carIndex = i;
   updateCarUI();
   const p = carQueue[carIndex];
-  speakSequence([
-    {text:p.fr, lang:'fr'},
-    {text:p.ar, lang:'ar', rate:0.8},
-    {text:p.ar, lang:'ar', rate:0.72}
-  ], ()=>{
+  const src = (p._day && p._idx) ? audioSrcFor(p._day, p._idx) : null;
+  const steps = [
+    {type:'speech', text:p.fr, lang:'fr'},
+    src ? {type:'audio', src, playbackRate:0.85, text:p.ar, rate:0.8}
+        : {type:'speech', text:p.ar, lang:'ar', rate:0.8},
+    src ? {type:'audio', src, playbackRate:0.72, text:p.ar, rate:0.72}
+        : {type:'speech', text:p.ar, lang:'ar', rate:0.72}
+  ];
+  playCarSteps(steps, ()=>{
     if(!carPlaying) return;
     setTimeout(()=> carPlayFrom(carIndex+1), 900);
   });
@@ -977,19 +1032,17 @@ function toggleCarPlay(){
   if(carQueue.length === 0) buildCarQueue(carMode);
   carPlaying = !carPlaying;
   if(carPlaying){
-    if(!ttsWarned){
-      ttsWarned = true;
-      showToast("🔊 Accent arabe standard approximatif, pas du darija natif — utile pour le rythme et le vocabulaire.", true);
-    }
     carPlayFrom(carIndex);
   } else {
     window.speechSynthesis.cancel();
+    if(carCurrentAudio){ carCurrentAudio.pause(); carCurrentAudio = null; }
   }
   updateCarUI();
 }
 
 function carSkip(delta){
   window.speechSynthesis.cancel();
+  if(carCurrentAudio){ carCurrentAudio.pause(); carCurrentAudio = null; }
   let ni = carIndex + delta;
   if(ni < 0) ni = 0;
   if(ni >= carQueue.length) ni = carQueue.length - 1;
@@ -1021,7 +1074,11 @@ function switchTab(tab){
   document.getElementById('tabProgress').classList.toggle('active', tab==='progress');
   if(tab==='browse') renderBrowse();
   if(tab==='progress') renderMosaic();
-  if(tab!=='car'){ carPlaying = false; if(window.speechSynthesis) window.speechSynthesis.cancel(); }
+  if(tab!=='car'){
+    carPlaying = false;
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+    if(carCurrentAudio){ carCurrentAudio.pause(); carCurrentAudio = null; }
+  }
   if(tab==='car' && carQueue.length===0) buildCarQueue('seen');
 }
 document.getElementById('tabToday').onclick = ()=>switchTab('today');
