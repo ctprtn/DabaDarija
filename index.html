@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Blabladarija</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blabladarija">
+<meta name="theme-color" content="#10143A">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#10143A;
+    --bg-card:#1B2158;
+    --bg-card-2:#232A6B;
+    --saffron:#E3A73C;
+    --saffron-soft:#F0C878;
+    --emerald:#2F8F6F;
+    --emerald-soft:#4FB593;
+    --ink:#F3EFE3;
+    --ink-dim:#B9BCE0;
+    --line: rgba(243,239,227,0.14);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(227,167,60,0.10), transparent 45%),
+      radial-gradient(circle at 90% 15%, rgba(47,143,111,0.14), transparent 40%),
+      var(--bg-deep);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app{
+    max-width:460px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:18px 16px 90px;
+    position:relative;
+  }
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .brand{
+    font-family:'Amiri', serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.5px;
+  }
+  .brand small{
+    display:block;
+    font-family:'Work Sans', sans-serif;
+    font-weight:500;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--saffron-soft);
+    margin-top:2px;
+  }
+  .streak{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-dim);
+    text-align:right;
+  }
+  .streak b{color:var(--saffron-soft); font-size:16px;}
+
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    margin:16px 0 14px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:4px;
+  }
+  nav.tabs button{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:var(--ink-dim);
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:12px;
+    padding:9px 4px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  nav.tabs button.active{
+    background:linear-gradient(135deg, var(--saffron), #c9862a);
+    color:#1B1200;
+  }
+
+  /* ---- Session view ---- */
+  .theme-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.5px;
+    color:var(--emerald-soft);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .theme-title{
+    font-family:'Amiri', serif;
+    font-size:19px;
+    font-weight:700;
+    margin-bottom:14px;
+    color:var(--ink);
+  }
+
+  .card-wrap{ position:relative; min-height:380px; }
+  .card{
+    background:linear-gradient(160deg, var(--bg-card), var(--bg-card-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 22px 20px;
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+    box-shadow: 0 18px 40px -20px rgba(0,0,0,0.6);
+    cursor:pointer;
+  }
+  .card-index{
+    position:absolute; top:16px; right:18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:var(--ink-dim);
+  }
+  .ar-phrase{
+    font-family:'Amiri', serif;
+    font-size:28px;
+    line-height:1.65;
+    text-align:right;
+    direction:rtl;
+    color:var(--ink);
+    margin:10px 0 6px;
+  }
+  .tap-hint{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-dim);
+    letter-spacing:0.4px;
+    margin-top:10px;
+  }
+  .reveal{
+    margin-top:18px;
+    border-top:1px dashed var(--line);
+    padding-top:16px;
+    display:none;
+  }
+  .card.flipped .reveal{ display:block; }
+  .card.flipped .tap-hint{ display:none; }
+  .translit{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--saffron-soft);
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:8px;
+  }
+  .fr-trans{
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:10px;
+    line-height:1.4;
+  }
+  .note{
+    font-size:13px;
+    line-height:1.5;
+    color:var(--ink-dim);
+    border-left:2px solid var(--emerald);
+    padding-left:10px;
+    margin-bottom:10px;
+  }
+  .vocab-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:4px;
+  }
+  .vocab-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    background:rgba(227,167,60,0.12);
+    border:1px solid rgba(227,167,60,0.3);
+    color:var(--saffron-soft);
+    padding:4px 8px;
+    border-radius:999px;
+  }
+  .vocab-chip b{ color:var(--ink); font-weight:600; }
+
+  .audio-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:14px;
+  }
+  .audio-btn{
+    width:42px; height:42px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.05);
+    color:var(--saffron-soft);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    font-size:16px;
+  }
+  .audio-btn:active{ transform:scale(0.94); }
+  .audio-caption{
+    font-size:11.5px;
+    color:var(--ink-dim);
+  }
+
+  .dots{
+    display:flex; justify-content:center; gap:7px;
+    margin:16px 0 6px;
+  }
+  .dots span{
+    width:7px;height:7px;border-radius:50%;
+    background:rgba(243,239,227,0.18);
+    transition:all .2s ease;
+  }
+  .dots span.on{ background:var(--saffron); width:18px; border-radius:4px; }
+  .dots span.done{ background:var(--emerald); }
+
+  .nav-row{
+    display:flex; gap:10px; margin-top:10px;
+  }
+  .nav-row button{
+    flex:1;
+    padding:13px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.04);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .nav-row button.primary{
+    background:linear-gradient(135deg, var(--emerald), #1f6a52);
+    border:none;
+    color:#eafff6;
+  }
+  .nav-row button:disabled{ opacity:0.35; cursor:default; }
+
+  /* ---- Done today ---- */
+  .done-screen{
+    text-align:center;
+    padding:50px 10px 20px;
+  }
+  .done-screen .star{
+    width:74px; height:74px; margin:0 auto 18px;
+  }
+  .done-screen h2{
+    font-family:'Amiri', serif;
+    font-size:24px;
+    margin:0 0 8px;
+  }
+  .done-screen p{
+    color:var(--ink-dim);
+    font-size:14px;
+    line-height:1.6;
+    max-width:320px;
+    margin:0 auto 22px;
+  }
+  .ghost-btn{
+    display:inline-block;
+    padding:11px 20px;
+    border-radius:999px;
+    border:1px solid var(--saffron);
+    color:var(--saffron-soft);
+    font-weight:600;
+    font-size:13px;
+    background:transparent;
+    cursor:pointer;
+  }
+
+  /* ---- Mosaic (progress) ---- */
+  .mosaic-section h3{
+    font-family:'Amiri', serif;
+    font-size:16px;
+    margin:4px 0 4px;
+  }
+  .mosaic-sub{
+    font-size:12px; color:var(--ink-dim); margin-bottom:14px;
+  }
+  .mosaic-grid{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:8px;
+  }
+  .tile{
+    aspect-ratio:1;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    cursor:pointer;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--line);
+  }
+  .tile svg{ width:70%; height:70%; }
+  .tile .num{
+    position:absolute; bottom:3px; right:5px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px; color:var(--ink-dim);
+  }
+  .week-label{
+    grid-column: 1 / -1;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin:14px 0 2px;
+  }
+  .week-label:first-child{ margin-top:2px; }
+
+  /* ---- Browse list ---- */
+  .browse-item{
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    cursor:pointer;
+  }
+  .browse-item .b-top{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:var(--ink-dim);
+    margin-bottom:4px;
+  }
+  .browse-item .b-theme{
+    font-family:'Amiri', serif;
+    font-size:16px;
+  }
+  .badge-done{ color:var(--emerald-soft); }
+
+  /* ---- Car mode ---- */
+  .car-warning{
+    background:rgba(227,167,60,0.08);
+    border:1px solid rgba(227,167,60,0.25);
+    border-radius:12px;
+    padding:10px 12px;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--ink-dim);
+    margin-bottom:16px;
+  }
+  .car-modes{
+    display:flex; gap:8px; margin-bottom:18px;
+  }
+  .car-modes button{
+    flex:1;
+    padding:10px 6px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.04);
+    color:var(--ink-dim);
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .car-modes button.active{
+    border-color:var(--emerald);
+    color:var(--emerald-soft);
+    background:rgba(47,143,111,0.12);
+  }
+  .car-stage{
+    background:linear-gradient(160deg, var(--bg-card), var(--bg-card-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:34px 22px;
+    text-align:center;
+    min-height:260px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .car-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-dim);
+    margin-bottom:14px;
+  }
+  .car-fr{
+    font-size:17px;
+    font-weight:600;
+    margin-bottom:14px;
+    line-height:1.4;
+  }
+  .car-ar{
+    font-family:'Amiri', serif;
+    font-size:26px;
+    direction:rtl;
+    line-height:1.6;
+  }
+  .car-big-btn{
+    width:84px; height:84px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg, var(--saffron), #c9862a);
+    color:#1B1200;
+    font-size:30px;
+    display:flex; align-items:center; justify-content:center;
+    margin:22px auto 14px;
+    cursor:pointer;
+    box-shadow:0 14px 30px -10px rgba(227,167,60,0.5);
+  }
+  .car-controls{
+    display:flex; align-items:center; justify-content:center; gap:18px;
+  }
+  .car-controls button{
+    width:44px;height:44px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.04);
+    color:var(--ink);
+    font-size:16px;
+    cursor:pointer;
+  }
+  .car-loop{
+    margin-top:16px;
+    font-size:12px;
+    color:var(--ink-dim);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .car-loop input{ accent-color: var(--emerald); }
+
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:#0B0E2C; border:1px solid var(--line);
+    padding:11px 16px; border-radius:12px;
+    font-size:12.5px; color:var(--ink-dim);
+    max-width:380px; text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    z-index:20;
+  }
+  .toast button{
+    background:none; border:none; color:var(--saffron-soft);
+    font-weight:600; margin-left:8px; cursor:pointer; font-size:12.5px;
+  }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header>
+    <div class="brand">بلا بلا دارجة<small>Blabladarija</small></div>
+    <div class="streak">Jour <b id="streakNum">1</b>/21</div>
+  </header>
+
+  <nav class="tabs">
+    <button id="tabToday" class="active">Jour</button>
+    <button id="tabCar">🚗 Voiture</button>
+    <button id="tabBrowse">Liste</button>
+    <button id="tabProgress">Progrès</button>
+  </nav>
+
+  <!-- TODAY VIEW -->
+  <section id="viewToday">
+    <div id="sessionArea"></div>
+  </section>
+
+  <!-- CAR VIEW -->
+  <section id="viewCar" class="hidden">
+    <div class="car-warning">⚠️ Fonctionne écran allumé et onglet actif — les navigateurs mobiles coupent la voix si l'écran se verrouille ou si vous changez d'appli. Posez le téléphone bien visible, écran non verrouillé.</div>
+    <div class="car-modes">
+      <button id="carModeToday">Aujourd'hui</button>
+      <button id="carModeSeen">Déjà vu</button>
+      <button id="carModeAll">Tout (21 j.)</button>
+    </div>
+    <div class="car-stage">
+      <div class="car-count" id="carCount">0 / 0</div>
+      <div class="car-fr" id="carFr">Choisissez un mode et appuyez sur lecture</div>
+      <div class="car-ar" id="carAr"></div>
+      <button class="car-big-btn" id="carPlayBtn">▶</button>
+      <div class="car-controls">
+        <button id="carPrevBtn">⏮</button>
+        <button id="carNextBtn">⏭</button>
+      </div>
+      <label class="car-loop"><input type="checkbox" id="carLoopChk" checked> Boucler en continu</label>
+    </div>
+  </section>
+
+  <!-- BROWSE VIEW -->
+  <section id="viewBrowse" class="hidden"></section>
+
+  <!-- PROGRESS VIEW -->
+  <section id="viewProgress" class="hidden mosaic-section">
+    <h3>Votre mosaïque</h3>
+    <div class="mosaic-sub">Chaque case = un jour de darija appris. 21 jours, 3 semaines.</div>
+    <div class="mosaic-grid" id="mosaicGrid"></div>
+  </section>
+
+  <div id="toastArea"></div>
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   CONTENU : 21 jours x 4 phrases — niveau intermédiaire avancé
+--------------------------------------------------------- */
+const DAYS = [
+{theme:"Nouvelles approfondies (collègues)", phrases:[
+  {ar:"كيف داير الحال هاد الأيام، خاصة مع كل هاد الشغل اللي فوق راسك؟", tr:"kif dayer l7al had lyyam, khassatan m3a koll had shshghl lli fo9 rasek?", fr:"Comment ça va ces temps-ci, surtout avec tout ce travail qui te tombe dessus ?", note:"« fo9 rasek » (litt. au-dessus de ta tête) = qui pèse sur toi, image très courante pour une charge de travail.", vocab:[["khassatan","surtout"],["shghl","travail/boulot"],["fo9 rasek","qui pèse sur toi"]]},
+  {ar:"صافي بديت نتعافى شوية من الرشح اللي ضربني الجمعة اللي فاتت", tr:"safi bdit nt3afa shwiya men rrash7 lli dherbni jjam3a lli fatet", fr:"Bon, je commence doucement à me remettre du rhume qui m'a attrapé la semaine dernière", note:"« dherbni » (litt. m'a frappé) s'emploie couramment pour une maladie qui vous tombe dessus.", vocab:[["nt3afa","se rétablir"],["rrash7","le rhume"],["jjam3a lli fatet","la semaine dernière"]]},
+  {ar:"غير صبر علي، خاصني نسولك على شي حاجة قبل ما ننسى", tr:"ghir sber 3liya, khassni nsewwlek 3la shi 7aja qbel ma nensa", fr:"Attends un peu, il faut que je te demande quelque chose avant que j'oublie", note:"« khassni » (il me faut) exprime une nécessité, plus fort que « bghit » (je veux).", vocab:[["nsewwel","demander/interroger"],["qbel ma","avant que"]]},
+  {ar:"الله يعطيك الصحة على المجهود، حسيت بلي كنت غايب شوية هاد الأسبوع", tr:"allah y3tik seh-ha 3la lmajhoud, 7sit belli kunt ghayeb shwiya had lisbou3", fr:"Merci pour tes efforts, j'ai senti que j'étais un peu absent cette semaine", note:"« 7sit belli » (j'ai senti que) introduit une subordonnée complétive, utile pour exprimer un ressenti.", vocab:[["majhoud","effort"],["ghayeb","absent"]]}
+]},
+{theme:"Charge de travail et stress", phrases:[
+  {ar:"حسيت بلي الخدمة زادت هاد الشهر، ماشي بحال قبل", tr:"7sit belli lkhedma zadet had shshar, mashi b7al qbel", fr:"J'ai senti que le travail a augmenté ce mois-ci, pas comme avant", note:"« b7al qbel » (comme avant) sert à comparer une situation actuelle à un état antérieur.", vocab:[["zadet","a augmenté"],["mashi b7al","pas comme"]]},
+  {ar:"كاين شي حاجة كتقلقني، بغيت نهضر معاك عليها بلا ما نطول", tr:"kayn shi 7aja katqelqni, bghit nhder m3ak 3liha bla ma ntawwel", fr:"Il y a quelque chose qui m'inquiète, je voudrais t'en parler sans trop tarder", note:"« bla ma » (sans que) introduit une négation dans une subordonnée, structure typique du darija.", vocab:[["katqelqni","m'inquiète"],["nhder 3la","parler de"]]},
+  {ar:"صعيب نلقى الوقت باش نديرها مزيان، بصح غادي نتدبر", tr:"s3ib nelqa lwaqt bash ndirha mezyan, bes-se7 ghadi ntdebber", fr:"C'est difficile de trouver le temps pour bien la faire, mais je vais me débrouiller", note:"« ntdebber » (se débrouiller) racine « dbr », pour exprimer l'autonomie face à une difficulté.", vocab:[["bash","pour/afin de"],["ntdebber","se débrouiller"]]},
+  {ar:"ماشي مشكل، إلا احتجتي مساعدة ما تترددش تقول ليا", tr:"mashi mushkil, ila 7tejti musa3ada ma tetreddedsh tqol liya", fr:"Pas de souci, si tu as besoin d'aide n'hésite pas à me le dire", note:"« ila » introduit une condition (si), ici suivi d'un verbe au passé pour une hypothèse réaliste.", vocab:[["7tejti","tu as eu besoin"],["ma tetreddedsh","n'hésite pas"]]}
+]},
+{theme:"Raconter un souvenir récent", phrases:[
+  {ar:"مبارح خرجت مع صحابي، قعدنا نهضرو حتى لفات الوقت بلا ما نحسو بيه", tr:"mbare7 khrejt m3a s7abi, q3edna nehedro 7ta lfat lwaqt bla ma n7essou bih", fr:"Hier je suis sorti avec mes amis, on est restés à discuter jusqu'à ce que le temps passe sans qu'on s'en rende compte", note:"« 7ta » (jusqu'à ce que) marque une limite temporelle, ici renforcée par « bla ma n7essou bih ».", vocab:[["q3edna","nous sommes restés"],["7essou b","ressentir/réaliser"]]},
+  {ar:"كنت غادي نجي بكري، بصح تعطلت الطريق بسبب الزحمة", tr:"kunt ghadi nji bekri, bes-se7 t3ttlet ttriq bsabab zzham", fr:"J'allais arriver tôt, mais j'ai été retardé à cause des embouteillages", note:"« kunt ghadi » (j'allais/j'étais sur le point de) exprime un futur dans le passé.", vocab:[["t3ttlet","j'ai été retardé(e)"],["zzham","les embouteillages"]]},
+  {ar:"ما كنتش نتوقع بلي غادي يوقع هاد الشي، فاجأني بزاف", tr:"ma kuntsh netwaqqa3 belli ghadi yeqe3 had shshi, faj2ani bezzaf", fr:"Je ne m'attendais pas à ce que ça arrive, ça m'a beaucoup surpris", note:"« ma kuntsh » négation du passé de « kunt », suivie de « netwaqqa3 » (s'attendre à).", vocab:[["netwaqqa3","s'attendre à"],["faj2ani","m'a surpris"]]},
+  {ar:"فالأخير كلشي مشى مزيان، الحمد لله رغم كلشي", tr:"flakhir kolshi msha mezyan, lhamdulillah rghem kolshi", fr:"Finalement tout s'est bien passé, Dieu merci malgré tout", note:"« rghem kolshi » (malgré tout) locution de concession très employée pour clore un récit.", vocab:[["flakhir","finalement"],["rghem","malgré"]]}
+]},
+{theme:"Hypothèses et souhaits", phrases:[
+  {ar:"لوكان عندي الوقت، كنت غادي نمشي نزور بلادي كثر", tr:"lawkan 3andi lwaqt, kunt ghadi nemshi nzour bladi ktar", fr:"Si j'avais le temps, j'irais visiter mon pays plus souvent", note:"« lawkan » introduit une hypothèse irréelle, l'équivalent du conditionnel darija.", vocab:[["lawkan","si (hypothèse irréelle)"],["bladi","mon pays/ma région"]]},
+  {ar:"يمكن إلا حاولنا نتفاهمو زيادة، غادي نلقاو حل", tr:"yemken ila 7awelna netfahmou zyada, ghadi nelqaw 7ell", fr:"Peut-être que si on essayait de mieux se comprendre, on trouverait une solution", note:"« yemken ila » (peut-être si) combine une hypothèse à une nuance d'incertitude.", vocab:[["netfahmou","se comprendre"],["7ell","solution"]]},
+  {ar:"تمنيت لوكان كنت حاضر معاكم فهاد المناسبة", tr:"tmennit lawkan kunt 7ader m3akom fhad lmunasaba", fr:"J'aurais aimé être présent avec vous à cette occasion", note:"« tmennit » (j'aurais souhaité) exprime un regret, registre plus soutenu que « bghit ».", vocab:[["tmennit","j'ai souhaité/j'aurais aimé"],["munasaba","occasion"]]},
+  {ar:"نتمنى ليك التوفيق فكلشي اللي غادي تدير من بعد", tr:"netmenna lik ttawfiq fi kolshi lli ghadi tdir men b3d", fr:"Je te souhaite de réussir dans tout ce que tu feras par la suite", note:"« netmenna » (je souhaite) est plus soutenu que « bghit » pour exprimer un vœu.", vocab:[["ttawfiq","la réussite"],["men b3d","par la suite"]]}
+]},
+{theme:"Débattre avec tact", phrases:[
+  {ar:"كنفهم وجهة نظرك، بصح ماشي ديما كنتفقو", tr:"kanfhem wejhat nadarek, bes-se7 mashi dima kanttafqou", fr:"Je comprends ton point de vue, mais on n'est pas toujours d'accord", note:"« wejhat nadar » (point de vue) emprunt direct au fus'ha, utilisable tel quel en darija soutenu.", vocab:[["wejhat nadar","point de vue"],["netfaqou","être d'accord"]]},
+  {ar:"عندي رأي آخر، إلا سمحتي ليا نعطيك وجهة نظري", tr:"3andi ray akhor, ila sme7ti liya n3tik wejhat nadari", fr:"J'ai un avis différent, si tu me le permets je vais te donner mon point de vue", note:"« ila sme7ti liya » (si tu me le permets) formule polie pour introduire une objection sans brusquer.", vocab:[["ray akhor","un autre avis"]]},
+  {ar:"ماشي كنعارضك، غير كيبان ليا بلي كاين طريقة أحسن", tr:"mashi kan3aredek, ghir kaybane liya belli kayn tariqa a7san", fr:"Je ne te contredis pas, c'est juste qu'il me semble qu'il y a une meilleure façon", note:"« kaybane liya » (il me semble) adoucit une critique, très utile pour un désaccord avec tact.", vocab:[["kan3ared","contredire"],["a7san","meilleur"]]},
+  {ar:"خلينا نبقاو موضوعيين ونشوفو الجوانب الكل قبل ما نحكمو", tr:"khallina nebqaw mawdo3iyin w nshoufo ljawaneb lkoll qbel ma ne7kmou", fr:"Restons objectifs et regardons tous les aspects avant de juger", note:"« khallina » (laissons-nous/restons) sert à proposer une attitude commune dans une discussion.", vocab:[["mawdo3iyin","objectifs"],["ljawaneb","les aspects"]]}
+]},
+{theme:"Nuances temporelles et projets", phrases:[
+  {ar:"من هنا لشهرين نكون خلصت هاد المشروع إن شاء الله", tr:"men hna lshharayn nkoun khallast had lmashrou3 inshallah", fr:"D'ici deux mois j'aurai terminé ce projet si Dieu le veut", note:"« men hna l... » (d'ici à...) structure très utile pour exprimer une échéance future.", vocab:[["mashrou3","projet"],["khallast","j'ai terminé"]]},
+  {ar:"من زمان ما درت شي حاجة بحالها، فرحان بزاف بيها", tr:"men zman ma dert shi 7aja b7alha, fer7an bezzaf biha", fr:"Ça faisait longtemps que je n'avais pas fait quelque chose comme ça, j'en suis très content", note:"« men zman » (depuis longtemps) associé à une négation exprime l'absence prolongée d'une action.", vocab:[["men zman","depuis longtemps"]]},
+  {ar:"غادي نبقى هنا حتى تسالا الأمور شوية", tr:"ghadi nebqa hna 7ta tsala lomour shwiya", fr:"Je vais rester ici jusqu'à ce que les choses se calment un peu", note:"« 7ta » marque ici une limite temporelle conditionnée par un état à venir.", vocab:[["tsala","se calmer"],["lomour","les choses/affaires"]]},
+  {ar:"كل ما تقدم الوقت، كل ما زاد اهتمامي بهاد الموضوع", tr:"koll ma tqeddem lwaqt, koll ma zad ihtimami bhad lmawdou3", fr:"Plus le temps avance, plus mon intérêt pour ce sujet grandit", note:"« koll ma... koll ma... » (plus... plus...) structure corrélative avancée, très naturelle à l'oral.", vocab:[["ihtimam","intérêt"],["mawdou3","sujet"]]}
+]},
+{theme:"Bilan de semaine 1", phrases:[
+  {ar:"هاد الجمعة عطاتني بزاف ديال التجارب، سواء مزيانة ولا صعيبة", tr:"had jjam3a 3tatni bezzaf dyal ttajarib, sawa2 mezyana wla s3iba", fr:"Cette semaine m'a apporté beaucoup d'expériences, qu'elles soient bonnes ou difficiles", note:"« sawa2... wla... » (que ce soit... ou...) permet de nuancer avec deux possibilités.", vocab:[["tajarib","expériences"],["sawa2","que ce soit"]]},
+  {ar:"خاصني نرجع نشوف شنو تعلمت باش نتقدم أكثر", tr:"khassni nerje3 nshouf shnou t3allemt bash netqeddem aktar", fr:"Je dois revenir sur ce que j'ai appris pour progresser davantage", note:"« netqeddem » (progresser) dérive de la même racine que « taqaddum » en fus'ha.", vocab:[["netqeddem","progresser"],["aktar","davantage"]]},
+  {ar:"الصبر مفتاح كل شي، وكل يوم كنحس بلي كنتقدم شوية", tr:"sseber muftah kolshi, w koll youm kanhess belli kanetqeddem shwiya", fr:"La patience est la clé de tout, et chaque jour je sens que je progresse un peu", note:"Expression proche du fus'ha « الصبر مفتاح الفرج », simplifiée à l'oral.", vocab:[["sseber","la patience"],["muftah","clé"]]},
+  {ar:"نشد الخيط من هنا ونكمل الأسبوع الجاي بحماس أكثر", tr:"nshedd lkhit men hna w nkemmel lisbou3 lijay b7amas aktar", fr:"Je reprends le fil à partir d'ici et je continue la semaine prochaine avec plus d'enthousiasme", note:"« nshedd lkhit » (litt. je tiens le fil) image courante pour « je reprends où j'en étais ».", vocab:[["lkhit","le fil"],["7amas","enthousiasme"]]}
+]},
+{theme:"Actualité : s'informer", phrases:[
+  {ar:"سمعت بلي كاين شي تغييرات جايين فهاد المجال، بصح مازال ما تأكدتش", tr:"sme3t belli kayn shi taghyirat jayin fhad lmajal, bes-se7 mazal ma t2akkedtsh", fr:"J'ai entendu qu'il y a des changements à venir dans ce domaine, mais je n'ai pas encore confirmé", note:"« mazal ma...sh » (pas encore) combine « mazal » (encore) et la négation verbale.", vocab:[["taghyirat","changements"],["majal","domaine"]]},
+  {ar:"لخبار ديال اليوم شدو بالي بزاف، خاصة الجزء اللي كيهضر على الاقتصاد", tr:"lkhbar dyal lyoum shddou bali bezzaf, khassatan ljoz2 lli kayhder 3la lqtisad", fr:"Les infos d'aujourd'hui ont beaucoup attiré mon attention, surtout la partie qui parle de l'économie", note:"« shddou bali » (litt. ont tenu mon esprit) = ont attiré mon attention, expression imagée courante.", vocab:[["shdd bal","attirer l'attention"],["lqtisad","l'économie"]]},
+  {ar:"صعيب تتبع كل شي اللي كيوقع، بصح خاصنا نبقاو مطلعين", tr:"s3ib tetteb3e koll shi lli kayweq3, bes-se7 khassna nebqaw mettal3in", fr:"C'est difficile de suivre tout ce qui se passe, mais on doit rester informés", note:"« mettal3in » (informés/au courant) vient de « ttal3 » (s'informer).", vocab:[["tetteb3e","suivre"],["mettal3in","informés"]]},
+  {ar:"كل واحد كيقرا الخبر بطريقتو، خاصنا نديرو مقارنة بين المصادر", tr:"koll wa7ed kayqra lkhabar b tariqto, khassna ndirou muqarana bin lmasadir", fr:"Chacun lit l'info à sa manière, il faut qu'on compare les sources", note:"« b tariqto » (à sa façon) exprime la manière avec un possessif, structure très productive.", vocab:[["muqarana","comparaison"],["masadir","sources"]]}
+]},
+{theme:"Actualité : nuancer, débattre", phrases:[
+  {ar:"ماشي كلشي اللي كيتقال صحيح، خاصنا نتأكدو قبل ما نصدقو", tr:"mashi kolshi lli kayetqal se7i7, khassna nt2akkedou qbel ma nsaddqou", fr:"Tout ce qui se dit n'est pas forcément vrai, on doit vérifier avant de croire", note:"« kayetqal » (forme passive, « qui se dit ») — le passif existe aussi en darija, moins fréquent qu'en fus'ha.", vocab:[["nt2akkedou","vérifier"],["nsaddqou","croire"]]},
+  {ar:"عندي شكوك فهاد الخبر، خاصو مصدر أكثر ثقة", tr:"3andi shkouk fhad lkhabar, khasso masdar aktar tiqa", fr:"J'ai des doutes sur cette info, elle a besoin d'une source plus fiable", note:"« 3andi shkouk » construction avec « 3and » pour exprimer un état, comme la possession.", vocab:[["shkouk","doutes"],["tiqa","confiance/fiabilité"]]},
+  {ar:"كل بلاصة عندها مشاكلها، بصح خاصنا نبقاو متفائلين شوية", tr:"koll blasa 3andha mashakilha, bes-se7 khassna nebqaw mutafa2ilin shwiya", fr:"Chaque endroit a ses problèmes, mais on doit rester un peu optimistes", note:"« blasa » (endroit) désigne aussi bien un pays qu'un quartier selon le contexte.", vocab:[["mashakil","problèmes"],["mutafa2ilin","optimistes"]]},
+  {ar:"الموضوع معقد، ما نقدرش نلخصو فجملة وحدة", tr:"lmawdou3 mu3aqqad, ma neqdersh nlakh-khsou fjomla we7da", fr:"Le sujet est complexe, je ne peux pas le résumer en une seule phrase", note:"« ma neqdersh » négation de « neqder » (pouvoir), verbe modal essentiel.", vocab:[["mu3aqqad","complexe"],["nlakh-khes","résumer"]]}
+]},
+{theme:"Résoudre un problème", phrases:[
+  {ar:"خاصنا نديرو خطة قبل ما نبداو، باش ما نضيعوش الوقت", tr:"khassna ndirou khutta qbel ma nebdaw, bash ma nedaye3ouch lwaqt", fr:"On doit faire un plan avant de commencer, pour ne pas perdre de temps", note:"« bash ma...sh » (pour ne pas) combine but et négation dans une même structure.", vocab:[["khutta","plan"],["nedaye3","perdre/gaspiller"]]},
+  {ar:"كاين بزاف ديال الطرق باش نحلو هاد المشكل، خاصنا نختارو الأحسن", tr:"kayn bezzaf dyal ttoroq bash ne7lou had lmushkil, khassna nekhtarou la7san", fr:"Il y a plusieurs façons de résoudre ce problème, on doit choisir la meilleure", note:"« dyal » + pluriel exprime « plusieurs sortes de », ici « ttoroq » (les façons).", vocab:[["ttoroq","les moyens/façons"],["ne7lou","résoudre"]]},
+  {ar:"جرب حاجة، وإلا ما نجحاتش، نبدلو الطريقة", tr:"jarreb 7aja, w ila ma nej7atsh, nbeddlou ttariqa", fr:"Essaie quelque chose, et si ça ne marche pas, on change de méthode", note:"« jarreb » (essaie) à l'impératif, verbe très pratique pour encourager l'action.", vocab:[["jarreb","essayer"],["nbeddlou","changer"]]},
+  {ar:"أهم شي نبقاو متفقين على الهدف، حتى ولو اختلفنا فالطريقة", tr:"ahamm shi nebqaw muttafiqin 3la lhadaf, 7atta lawkan ekhtalafna fettariqa", fr:"L'important c'est de rester d'accord sur l'objectif, même si on diverge sur la méthode", note:"« 7atta lawkan » (même si) marque une concession forte, registre plus soutenu.", vocab:[["hadaf","objectif"],["ekhtalafna","nous avons divergé"]]}
+]},
+{theme:"Inviter, organiser", phrases:[
+  {ar:"آش رايك نتجمعو الجمعة الجاية، نديرو شي حاجة بسيطة؟", tr:"ash raik netjam3ou jjam3a lijaya, ndirou shi 7aja basita?", fr:"Qu'en penses-tu si on se réunit la semaine prochaine, on fait un truc simple ?", note:"« netjam3ou » (nous nous réunissons) verbe réciproque, utile pour proposer un rassemblement.", vocab:[["netjam3ou","se réunir"],["basita","simple"]]},
+  {ar:"ماشي واجب تجي، بصح غادي نفرحو بزاف بحضورك", tr:"mashi wajib tji, bes-se7 ghadi nefer7ou bezzaf b7oudourek", fr:"Ce n'est pas obligatoire de venir, mais on serait ravis de ta présence", note:"« b7oudourek » (par ta présence) formule polie qui adoucit l'invitation.", vocab:[["wajib","obligatoire"],["7oudour","présence"]]},
+  {ar:"خبرني بكري باش نقدر نديرلك برنامج يناسبك", tr:"khebberni bekri bash neqder ndirlek barnamej ynasbek", fr:"Préviens-moi tôt pour que je puisse te faire un programme qui te convient", note:"« ynasbek » (qui te convient) du verbe « naseb » (convenir/correspondre à).", vocab:[["khebber","prévenir/informer"],["ynasbek","te convient"]]},
+  {ar:"صافي متفقين، نبقاو فتواصل باش نأكدو التفاصيل من بعد", tr:"safi mttafqin, nebqaw fettawasol bash n2akkdou ttafasil men b3d", fr:"D'accord c'est réglé, on reste en contact pour confirmer les détails plus tard", note:"« fettawasol » (en contact) emprunt au fus'ha « tawasol », intégré naturellement en darija moderne.", vocab:[["tafasil","détails"],["n2akkdou","confirmer"]]}
+]},
+{theme:"Excuses et contretemps", phrases:[
+  {ar:"سمح ليا على التأخر، طرات ليا حاجة ما كنتش نتوقعها", tr:"sme7 liya 3la tta2akhkhor, tratt liya 7aja ma kuntsh netwaqqa3ha", fr:"Excuse-moi pour le retard, il m'est arrivé quelque chose que je n'avais pas prévu", note:"« tratt liya » (il m'est arrivé) verbe impersonnel très employé pour introduire un imprévu.", vocab:[["ta2akhkhor","retard"],["tratt","il est arrivé (à qqn)"]]},
+  {ar:"ماشي قصدي نخيب ظنك، غير الظروف ماشاتش معايا", tr:"mashi qasdi nkhayyeb dhannek, ghir ddoroufe mashatsh m3aya", fr:"Ce n'est pas mon intention de te décevoir, c'est juste que les circonstances n'étaient pas en ma faveur", note:"« ddourouf mashatsh m3aya » (litt. les circonstances n'ont pas marché avec moi) exprime la malchance sans excès de justification.", vocab:[["qasdi","mon intention"],["dourouf","circonstances"]]},
+  {ar:"نعرف بلي هاد الشي أثر عليك، وسمح ليا من قلبي", tr:"n3aref belli had shshi ather 3lik, w sme7 liya men qelbi", fr:"Je sais que ça t'a affecté, et je m'excuse sincèrement (litt. de tout mon cœur)", note:"« men qelbi » (de tout mon cœur) renforce une excuse sincère, registre affectif.", vocab:[["ather 3la","affecter/toucher"],["qelb","cœur"]]},
+  {ar:"من بعد هاد المرة غادي نتنظم أحسن باش ما يتكررش هاد الشي", tr:"men b3d had lmarra ghadi netnadam a7san bash ma yetkarrarsh had shshi", fr:"À partir de maintenant je vais mieux m'organiser pour que ça ne se reproduise pas", note:"« yetkarrar » (se répéter) forme réfléchie utile pour parler d'un événement récurrent.", vocab:[["netnadam","m'organiser"],["yetkarrar","se répéter"]]}
+]},
+{theme:"Humour et ironie légère", phrases:[
+  {ar:"واخا داير الجو بحال الصيف، حنا فالشتا باقي!", tr:"wakha dayer jjaw b7al seyf, 7na fchta baqi!", fr:"Le temps fait comme en été alors qu'on est encore en hiver !", note:"« wakha » ne veut pas toujours dire « d'accord » : ici il introduit une opposition (« bien que »), double sens à connaître.", vocab:[["seyf","été"],["chta","hiver"]]},
+  {ar:"خدام بحال نملة بصح النتيجة صفر، هه!", tr:"khddam b7al namla bes-se7 nnatija sifr, hh!", fr:"Je travaille comme une fourmi mais le résultat est zéro, ha !", note:"« b7al namla » (comme une fourmi) comparaison imagée pour « beaucoup travailler », teintée ici d'auto-dérision.", vocab:[["namla","fourmi"],["natija","résultat"]]},
+  {ar:"ماشي عيب نغلط، عيب نبقى نكرر نفس الغلطة!", tr:"mashi 3ib neghlet, 3ib nebqa nkarrer nefs lghalta!", fr:"Ce n'est pas honteux de se tromper, ce qui est honteux c'est de répéter la même erreur !", note:"Structure à effet miroir « mashi 3ib... 3ib... » très utilisée à l'oral pour un trait d'humour/sagesse.", vocab:[["neghlet","se tromper"],["ghalta","erreur"]]},
+  {ar:"صحابي كيقولو ليا بلي عندي حظ ديال لقطة، غير ما نقدرش نمسك فلوس!", tr:"s7abi kayqoulou liya belli 3andi 7edd dyal lqetta, ghir ma neqdersh nemsek flous!", fr:"Mes amis me disent que j'ai une chance de chat, sauf que je n'arrive pas à garder de l'argent !", note:"« 7edd dyal lqetta » (chance de chat) fait référence aux chats qui retombent toujours sur leurs pattes.", vocab:[["7edd","chance/sort"],["nemsek","tenir/garder"]]}
+]},
+{theme:"Bilan de semaine 2", phrases:[
+  {ar:"هاد الجمعة تعلمت نهضر على مواضيع أعمق من غير ما نحس بصعوبة كبيرة", tr:"had jjam3a t3allemt nhder 3la mawadi3 a3maq men ghir ma n7ess bsu3ouba kbira", fr:"Cette semaine j'ai appris à parler de sujets plus profonds sans trop ressentir de difficulté", note:"« men ghir ma » (sans que) variante de « bla ma », interchangeables selon les régions.", vocab:[["a3maq","plus profond(s)"],["su3ouba","difficulté"]]},
+  {ar:"بان ليا الفرق بين الفصحى والدارجة كبير فبعض التعابير", tr:"ban liya lfarq bin lfusha wddarija kbir fba3d ta3abir", fr:"J'ai remarqué que la différence entre le fus'ha et la darija est grande dans certaines expressions", note:"« ban liya » (il m'est apparu) exprime une prise de conscience progressive.", vocab:[["farq","différence"],["ta3abir","expressions"]]},
+  {ar:"خاصني نكمل نخدم على النطق باش يبان أكثر طبيعي", tr:"khassni nkemmel nekhdem 3la nnotq bash yban aktar tabi3i", fr:"Je dois continuer à travailler la prononciation pour qu'elle paraisse plus naturelle", note:"« nnotq » (la prononciation), emprunt direct du fus'ha, employé aussi en darija courante.", vocab:[["notq","prononciation"],["tabi3i","naturel"]]},
+  {ar:"راضي بزاف على التقدم، وغادي نكمل بنفس الحماس", tr:"radi bezzaf 3la ttaqaddom, w ghadi nkemmel b nefs l7amas", fr:"Je suis très satisfait des progrès, et je vais continuer avec le même enthousiasme", note:"« radi 3la » (satisfait de) structure avec préposition à retenir pour exprimer la satisfaction.", vocab:[["taqaddom","progrès"],["7amas","enthousiasme"]]}
+]},
+{theme:"Expressions idiomatiques", phrases:[
+  {ar:"يد وحدة ما تصفقش، خاصنا نخدمو بجماعة", tr:"yedd we7da ma tsaffeqsh, khassna nekhdmou bjama3a", fr:"Une seule main n'applaudit pas (= seul on n'y arrive pas), on doit travailler en équipe", note:"Proverbe marocain très connu, équivalent de « l'union fait la force ».", vocab:[["yedd","main"],["jama3a","groupe/équipe"]]},
+  {ar:"اللي فاتك ما تعاتبوش، خاصنا نتقدمو للقدام", tr:"lli fatek ma t3atbouch, khassna netqeddmou llqoddam", fr:"Ce qui est passé ne se reproche pas, il faut avancer", note:"Expression courante pour tourner la page après un échec ou un imprévu.", vocab:[["fatek","qui t'a échappé"],["llqoddam","vers l'avant"]]},
+  {ar:"كل طير بريشو كيطير، خاص كل واحد يلقى طريقتو", tr:"koll tir b rishou kayter, khass koll wa7ed yelqa tariqto", fr:"Chaque oiseau vole avec ses propres plumes (= chacun avance à sa façon)", note:"Image poétique du darija pour valoriser l'individualité et l'autonomie.", vocab:[["tir","oiseau"],["rish","plumes"]]},
+  {ar:"الصبر مر بصح الثمرة ديالو حلوة", tr:"sseber merr bes-se7 tamratu 7elwa", fr:"La patience est amère mais son fruit est doux", note:"Proche du fus'ha, image universelle sur la valeur de la persévérance.", vocab:[["merr","amer"],["7elwa","douce/sucrée"]]}
+]},
+{theme:"Négocier, convaincre", phrases:[
+  {ar:"نقدر نفهمك، بصح خاصك تفهم ليا أنا ملي", tr:"neqder nefhmek, bes-se7 khassek tefhem liya ana melli", fr:"Je peux te comprendre, mais tu dois aussi me comprendre à mon tour", note:"« melli » (à mon tour) marque la réciprocité dans un échange, utile en négociation.", vocab:[["nefhmek","te comprendre"]]},
+  {ar:"آش كاين إلا حاولنا نلقاو حل يرضي الجميع؟", tr:"ash kayn ila 7awelna nelqaw 7ell yerdi ljami3?", fr:"Qu'est-ce qui empêche qu'on essaie de trouver une solution qui satisfasse tout le monde ?", note:"« ash kayn ila » (qu'est-ce qui empêche que) formule rhétorique pour proposer un compromis.", vocab:[["yerdi","satisfaire"],["ljami3","tout le monde"]]},
+  {ar:"ماشي غادي نتفقو على كلشي، بصح نقدرو نتفقو على البداية", tr:"mashi ghadi netafqou 3la kolshi, bes-se7 neqdrou netafqou 3la lbidaya", fr:"On ne va pas être d'accord sur tout, mais on peut s'accorder sur un début", note:"Structure concessive pour avancer malgré un désaccord partiel.", vocab:[["lbidaya","le début/point de départ"]]},
+  {ar:"واخا نديرو تنازل صغير من الجهتين باش نتقدمو", tr:"wakha ndirou tanazol sghir men ljihtayn bash netqeddmou", fr:"D'accord, faisons une petite concession des deux côtés pour avancer", note:"« tanazol » (concession) emprunt du fus'ha, bien intégré dans un registre de négociation en darija.", vocab:[["tanazol","concession"],["jihtayn","deux côtés"]]}
+]},
+{theme:"Souvenirs élaborés", phrases:[
+  {ar:"كنتفكر ملي كنا صغار، كانت الحياة بسيطة أكثر", tr:"kanetfekker melli konna sghar, kant l7ayat basita aktar", fr:"Je me souviens quand on était petits, la vie était plus simple", note:"« melli » (quand, lorsque) introduit un souvenir précis dans le temps, différent de « fach » plus général.", vocab:[["netfekker","se souvenir"],["basita","simple"]]},
+  {ar:"هاد المكان كيفكرني بزاف ديال الذكريات القديمة", tr:"had lmakan kayfekkerni bezzaf dyal dhakayer lqdima", fr:"Cet endroit me rappelle beaucoup de vieux souvenirs", note:"« kayfekkerni » (me rappelle) causatif de « tfekker » (se souvenir).", vocab:[["dhakayer","souvenirs"],["qdima","anciens"]]},
+  {ar:"الوقت كيمشي بسرعة، بالكاد نحس بيه حتى يولي ماضي", tr:"lweqt kayemshi bser3a, belkad ne7ess bih 7ta ywelli madi", fr:"Le temps passe vite, à peine je le sens qu'il devient déjà du passé", note:"« belkad » (à peine) exprime une limite temporelle très courte.", vocab:[["bser3a","vite"],["madi","passé"]]},
+  {ar:"غير كنشكر ربي على كل لحظة عشتها، مزيانة ولا صعيبة", tr:"ghir kanshker rebbi 3la koll la7dha 3eshtha, mezyana wla s3iba", fr:"Je remercie simplement Dieu pour chaque instant vécu, bon ou difficile", note:"« 3eshtha » (que j'ai vécu) accordé au féminin car « la7dha » (l'instant) est féminin.", vocab:[["la7dha","instant"],["kanshker","je remercie"]]}
+]},
+{theme:"Projets futurs, ambitions", phrases:[
+  {ar:"عندي هدف نطور روحي أكثر هاد العام اللي جاي", tr:"3andi hadaf ntawwar rou7i aktar had l3am lli jay", fr:"J'ai pour objectif de me développer davantage l'année prochaine", note:"« ntawwar rou7i » (litt. développer mon âme/moi-même), expression moderne courante.", vocab:[["hadaf","objectif"],["ntawwar","développer"]]},
+  {ar:"باغي نبدا مشروع صغير، بصح مازال كنجمع الأفكار", tr:"baghi nebda mashrou3 sghir, bes-se7 mazal kanjmm3e lafkar", fr:"Je veux commencer un petit projet, mais je suis encore en train de rassembler les idées", note:"« mazal ka- » (encore en train de) exprime une action en cours et non terminée.", vocab:[["kanjmm3e","je rassemble"],["afkar","idées"]]},
+  {ar:"خاصني نخطط مزيان قبل ما نرمي روحي فهاد المغامرة", tr:"khassni nkhattet mezyan qbel ma nermi rou7i fhad lmughamara", fr:"Je dois bien planifier avant de me lancer dans cette aventure", note:"« nermi rou7i » (litt. me jeter) image pour « se lancer » dans quelque chose de risqué.", vocab:[["nkhattet","planifier"],["mughamara","aventure"]]},
+  {ar:"مهما طال الطريق، غادي نوصل للهدف ديالي بصبر", tr:"mahma tal ttriq, ghadi nousal lelhadaf dyali bseber", fr:"Peu importe la longueur du chemin, j'atteindrai mon objectif avec patience", note:"« mahma » (peu importe/quel que soit) structure concessive avancée, valorisante à l'oral.", vocab:[["mahma","quel que soit"],["nousal","j'atteindrai"]]}
+]},
+{theme:"Gratitude approfondie", phrases:[
+  {ar:"ما كافي الكلام باش نشكرك على كل اللي درتي ليا", tr:"ma kafi lkalam bash neshkrek 3la koll lli dertiliya", fr:"Les mots ne suffisent pas pour te remercier de tout ce que tu as fait pour moi", note:"« ma kafi » (ne suffit pas) exprime une gratitude qui dépasse les mots, registre affectif fort.", vocab:[["kafi","suffisant"],["kalam","paroles"]]},
+  {ar:"غادي نبقى ممنون ليك طول حياتي على هاد المعروف", tr:"ghadi nebqa mamnoun lik tol 7ayati 3la had lma3rouf", fr:"Je te resterai reconnaissant toute ma vie pour cette faveur", note:"« lma3rouf » (la faveur/le bienfait) désigne un service rendu avec générosité, notion sociale importante au Maroc.", vocab:[["mamnoun","reconnaissant"],["ma3rouf","faveur/bienfait"]]},
+  {ar:"الله يجازيك بخير على صبرك معايا هاد المدة كاملة", tr:"allah yjazik bikhir 3la sabrek m3aya had lmudda kamla", fr:"Que Dieu te récompense pour ta patience envers moi pendant toute cette période", note:"Formule solennelle de remerciement, utilisée quand la gratitude est particulièrement forte.", vocab:[["mudda","période"],["kamla","entière"]]},
+  {ar:"نتمنى نكون فحياتك بحال ما كنتي فحياتي فهاد الأوقات الصعيبة", tr:"netmenna nkoun f7ayatek b7al ma konti f7ayati fhad lawqat s3iba", fr:"J'espère être dans ta vie comme tu l'as été dans la mienne pendant ces moments difficiles", note:"« b7al ma » (comme) introduit une comparaison entre deux situations parallèles.", vocab:[["lawqat","les moments"],["s3iba","difficiles"]]}
+]},
+{theme:"Ironie et second degré", phrases:[
+  {ar:"طبعا، غير أنا اللي خاصني نبقى فايق فهاد الساعة!", tr:"tab3an, ghir ana lli khassni nebqa fayeq fhad ssa3a!", fr:"Bien sûr, il n'y a que moi qui doive rester réveillé à cette heure-ci ! (ironique)", note:"« ghir ana lli » (il n'y a que moi qui) souligne ironiquement une injustice ressentie, ton léger.", vocab:[["fayeq","réveillé/éveillé"]]},
+  {ar:"أواه، بالضبط اللي كنت محتاجو، مشكل جديد!", tr:"awah, bedhabt lli kunt me7tajou, mushkil jdid!", fr:"Ah oui, exactement ce dont j'avais besoin, un nouveau problème ! (ironique)", note:"« bedhabt » (exactement) utilisé ici à contre-sens pour marquer l'ironie, ton courant entre collègues proches.", vocab:[["bedhabt","exactement"],["me7taj","ayant besoin"]]},
+  {ar:"راه ماشي آخر الدنيا، غادي تتصلح مع الوقت", tr:"rah mashi akher ddonya, ghadi tetsale7 m3a lwaqt", fr:"Ce n'est pas la fin du monde, ça va s'arranger avec le temps", note:"« akher ddonya » (litt. la fin du monde) expression figurée pour relativiser une situation.", vocab:[["tetsale7","s'arranger"],["ddonya","le monde/la vie"]]},
+  {ar:"خلي الضحك يبان، حتى فالمشاكل خاصنا نبقاو مبسوطين شوية", tr:"khalli dda7k yban, 7atta flmashakil khassna nebqaw mabsoutin shwiya", fr:"Laisse le sourire paraître, même dans les problèmes il faut rester un peu joyeux", note:"« khalli...yban » (laisse... paraître) structure permissive pour encourager une attitude positive.", vocab:[["dda7k","le rire/sourire"],["mabsoutin","joyeux/contents"]]}
+]},
+{theme:"Bilan final", phrases:[
+  {ar:"من ملي بديت هاد البرنامج، حسيت بتطور واضح فالفهم والتعبير", tr:"men melli bdit had lbarnamej, 7sit betatawor wade7 flfahm w tta3bir", fr:"Depuis que j'ai commencé ce programme, j'ai senti un progrès net dans la compréhension et l'expression", note:"« men melli » (depuis que) introduit une durée depuis un point de départ précis.", vocab:[["tatawor","évolution/progrès"],["ta3bir","expression"]]},
+  {ar:"بقى ليا نخدم على النطق والثقة فالنفس ملي كنهضر", tr:"bqa liya nekhdem 3la nnotq w ttiqa fnnefs melli kanhder", fr:"Il me reste à travailler la prononciation et la confiance en moi quand je parle", note:"« bqa liya » (il me reste) exprime ce qui n'est pas encore acquis, utile pour se fixer des objectifs.", vocab:[["tiqa fnnefs","confiance en soi"]]},
+  {ar:"غادي نكمل نسمع ونهضر بالدارجة كل يوم، حتى ولو دقيقتين", tr:"ghadi nkemmel nesme3 w nehder beddarija koll youm, 7atta lawkan doqiqtayn", fr:"Je vais continuer à écouter et parler en darija tous les jours, même si c'est deux minutes", note:"« 7atta lawkan » revient ici pour insister sur la régularité plus que la durée.", vocab:[["doqiqtayn","deux minutes"]]},
+  {ar:"الطريق باقي طويل، بصح كل خطوة كتقربني للهدف", tr:"ttriq baqi twil, bes-se7 koll khotwa katqarbni llhadaf", fr:"Le chemin est encore long, mais chaque pas me rapproche de l'objectif", note:"Belle formule de clôture, réutilisable telle quelle pour n'importe quel projet d'apprentissage.", vocab:[["khotwa","pas/étape"],["katqarbni","me rapproche"]]}
+]}
+];
+
+/* ---------------------------------------------------------
+   ETAT + STOCKAGE
+--------------------------------------------------------- */
+let progress = { day: 1, history: {}, cardIndex: 0 };
+let voices = [];
+let ttsWarned = false;
+
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem('darija-progress-v2');
+    if(raw){
+      progress = Object.assign(progress, JSON.parse(raw));
+    }
+  }catch(e){ /* pas encore de données -> valeurs par défaut */ }
+  render();
+}
+function saveProgress(){
+  try{
+    localStorage.setItem('darija-progress-v2', JSON.stringify(progress));
+  }catch(e){ console.error('Erreur de sauvegarde', e); }
+}
+
+/* ---------------------------------------------------------
+   VOIX
+--------------------------------------------------------- */
+function loadVoices(){
+  voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function pickVoice(lang){
+  if(lang==='ar'){
+    return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar-ma'))
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+  }
+  return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+}
+function speakArabic(text){
+  if(!('speechSynthesis' in window)){
+    showToast("La lecture audio n'est pas disponible sur ce navigateur.");
+    return;
+  }
+  if(!ttsWarned){
+    ttsWarned = true;
+    showToast("🔊 Aucun moteur ne parle vraiment le darija : la voix lira le texte avec un accent arabe standard — utile pour le rythme, pas pour l'accent exact. Complétez avec des vidéos marocaines natives.", true);
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice('ar');
+  if(v) u.voice = v;
+  u.lang = v ? v.lang : 'ar';
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------------------------------------------------------
+   TOAST
+--------------------------------------------------------- */
+function showToast(msg, sticky){
+  const area = document.getElementById('toastArea');
+  area.innerHTML = '';
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = msg + ' <button id="toastClose">OK</button>';
+  area.appendChild(t);
+  document.getElementById('toastClose').onclick = () => area.innerHTML = '';
+  if(!sticky) setTimeout(()=>{ if(area.contains(t)) area.innerHTML=''; }, 4200);
+}
+
+/* ---------------------------------------------------------
+   RENDU : SESSION DU JOUR
+--------------------------------------------------------- */
+function isDayDoneToday(dayNum){
+  const h = progress.history[dayNum];
+  return h && h.date === todayKey();
+}
+function isDayDoneEver(dayNum){
+  return !!progress.history[dayNum];
+}
+
+function starSVG(color, muted){
+  const c = muted ? 'rgba(243,239,227,0.16)' : color;
+  return `<g>
+    <path d="M50 5 L61 35 L92 30 L70 53 L88 82 L58 68 L50 97 L42 68 L12 82 L30 53 L8 30 L39 35 Z"
+      fill="${c}" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+    <circle cx="50" cy="50" r="10" fill="${muted ? 'rgba(243,239,227,0.08)' : 'rgba(16,20,58,0.5)'}"/>
+  </g>`;
+}
+
+function renderSession(dayNum, opts){
+  opts = opts || {};
+  const dayData = DAYS[dayNum-1];
+  if(!dayData){
+    document.getElementById('sessionArea').innerHTML = `
+      <div class="done-screen">
+        <h2>Vous avez fini les 21 jours 🎉</h2>
+        <p>Bravo pour la régularité. Utilisez « Liste » pour réviser librement n'importe quel jour, ou « Voiture » pour tout réécouter en boucle.</p>
+        <button class="ghost-btn" onclick="switchTab('browse')">Parcourir les jours</button>
+      </div>`;
+    return;
+  }
+
+  const alreadyDoneToday = isDayDoneToday(dayNum) && !opts.forceReview;
+  if(alreadyDoneToday){
+    document.getElementById('sessionArea').innerHTML = `
+      <div class="done-screen">
+        <svg class="star" viewBox="0 0 100 100">${starSVG('#E3A73C')}</svg>
+        <h2>Dose du jour faite ✓</h2>
+        <p>Vous avez terminé « ${dayData.theme} » aujourd'hui. Revenez demain pour la suite, ou revoyez ces phrases dès maintenant.</p>
+        <button class="ghost-btn" onclick="renderSession(${dayNum}, {forceReview:true})">Revoir ces phrases</button>
+      </div>`;
+    return;
+  }
+
+  let idx = opts.startIndex !== undefined ? opts.startIndex : 0;
+  const total = dayData.phrases.length;
+
+  function draw(){
+    const p = dayData.phrases[idx];
+    const dotsHtml = dayData.phrases.map((_,i)=>{
+      const cls = i===idx ? 'on' : (i<idx ? 'done' : '');
+      return `<span class="${cls}"></span>`;
+    }).join('');
+    const vocabHtml = (p.vocab||[]).map(v=>`<span class="vocab-chip"><b>${v[0]}</b> — ${v[1]}</span>`).join('');
+
+    document.getElementById('sessionArea').innerHTML = `
+      <div class="theme-tag">Jour ${dayNum} sur 21</div>
+      <div class="theme-title">${dayData.theme}</div>
+      <div class="card-wrap">
+        <div class="card" id="flipCard">
+          <div class="card-index">${idx+1} / ${total}</div>
+          <div class="ar-phrase">${p.ar}</div>
+          <div class="tap-hint">Touchez la carte pour révéler</div>
+          <div class="reveal">
+            <div class="translit">${p.tr}</div>
+            <div class="fr-trans">${p.fr}</div>
+            <div class="note">${p.note}</div>
+            <div class="vocab-row">${vocabHtml}</div>
+            <div class="audio-row">
+              <button class="audio-btn" id="audioBtn" aria-label="Écouter">🔊</button>
+              <div class="audio-caption">Écouter (approximatif)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dots">${dotsHtml}</div>
+      <div class="nav-row">
+        <button id="prevBtn" ${idx===0 ? 'disabled':''}>◀ Précédent</button>
+        <button id="nextBtn" class="primary">${idx === total-1 ? 'Terminer le jour' : 'Suivant ▶'}</button>
+      </div>
+    `;
+
+    const card = document.getElementById('flipCard');
+    card.onclick = (e) => {
+      if(e.target.id === 'audioBtn') return;
+      card.classList.toggle('flipped');
+    };
+    document.getElementById('audioBtn').onclick = (e)=>{
+      e.stopPropagation();
+      speakArabic(p.ar);
+    };
+    document.getElementById('prevBtn').onclick = ()=>{ idx = Math.max(0, idx-1); draw(); };
+    document.getElementById('nextBtn').onclick = ()=>{
+      if(idx < total-1){ idx++; draw(); }
+      else{ finishDay(dayNum); }
+    };
+  }
+  draw();
+}
+
+function finishDay(dayNum){
+  if(!progress.history[dayNum] || progress.history[dayNum].date !== todayKey()){
+    progress.history[dayNum] = { date: todayKey() };
+  }
+  if(progress.day === dayNum){
+    progress.day = dayNum + 1;
+  }
+  saveProgress();
+  document.getElementById('sessionArea').innerHTML = `
+    <div class="done-screen">
+      <svg class="star" viewBox="0 0 100 100">${starSVG('#2F8F6F')}</svg>
+      <h2>Bravo !</h2>
+      <p>4 nouvelles phrases en darija ajoutées à votre mosaïque. Revenez demain pour le jour ${Math.min(dayNum+1,21)}.</p>
+      <button class="ghost-btn" onclick="switchTab('progress')">Voir ma mosaïque</button>
+    </div>`;
+  updateHeader();
+}
+
+/* ---------------------------------------------------------
+   VUE PARCOURIR
+--------------------------------------------------------- */
+function renderBrowse(){
+  const el = document.getElementById('viewBrowse');
+  el.innerHTML = DAYS.map((d,i)=>{
+    const num = i+1;
+    const done = isDayDoneEver(num);
+    return `<div class="browse-item" onclick="openFromBrowse(${num})">
+      <div class="b-top"><span>Jour ${num}</span><span class="${done ? 'badge-done' : ''}">${done ? '✓ vu' : ''}</span></div>
+      <div class="b-theme">${d.theme}</div>
+    </div>`;
+  }).join('');
+}
+function openFromBrowse(num){
+  switchTab('today');
+  renderSession(num, {forceReview:true, startIndex:0});
+}
+
+/* ---------------------------------------------------------
+   VUE PROGRESSION / MOSAIQUE
+--------------------------------------------------------- */
+function renderMosaic(){
+  const grid = document.getElementById('mosaicGrid');
+  let html = '';
+  for(let w=0; w<3; w++){
+    html += `<div class="week-label">Semaine ${w+1}</div>`;
+    for(let d=0; d<7; d++){
+      const num = w*7 + d + 1;
+      const done = isDayDoneEver(num);
+      const isToday = num === progress.day;
+      html += `<div class="tile" onclick="openFromBrowse(${num})" style="${isToday ? 'outline:2px solid var(--saffron);' : ''}">
+        <svg viewBox="0 0 100 100">${starSVG(done ? '#2F8F6F' : '#E3A73C', !done)}</svg>
+        <div class="num">${num}</div>
+      </div>`;
+    }
+  }
+  grid.innerHTML = html;
+}
+
+/* ---------------------------------------------------------
+   MODE VOITURE (audio seul)
+--------------------------------------------------------- */
+let carQueue = [];
+let carIndex = 0;
+let carPlaying = false;
+let carMode = 'seen';
+
+function buildCarQueue(mode){
+  carMode = mode;
+  let days;
+  if(mode === 'today'){
+    days = [DAYS[Math.min(progress.day,21)-1]].filter(Boolean);
+  } else if(mode === 'seen'){
+    days = DAYS.filter((d,i)=> isDayDoneEver(i+1) || (i+1)===progress.day);
+  } else {
+    days = DAYS;
+  }
+  carQueue = [];
+  days.forEach(d => d.phrases.forEach(p => carQueue.push(p)));
+  carIndex = 0;
+  updateCarModeButtons();
+  updateCarUI();
+}
+
+function updateCarModeButtons(){
+  document.getElementById('carModeToday').classList.toggle('active', carMode==='today');
+  document.getElementById('carModeSeen').classList.toggle('active', carMode==='seen');
+  document.getElementById('carModeAll').classList.toggle('active', carMode==='all');
+}
+
+function updateCarUI(){
+  const fr = document.getElementById('carFr');
+  const ar = document.getElementById('carAr');
+  const count = document.getElementById('carCount');
+  const btn = document.getElementById('carPlayBtn');
+  if(carQueue.length === 0){
+    fr.textContent = "Aucune phrase dans cette sélection pour l'instant.";
+    ar.textContent = '';
+    count.textContent = '0 / 0';
+  } else {
+    const p = carQueue[carIndex];
+    fr.textContent = p.fr;
+    ar.textContent = p.ar;
+    count.textContent = (carIndex+1) + ' / ' + carQueue.length;
+  }
+  btn.textContent = carPlaying ? '⏸' : '▶';
+}
+
+function speakSequence(items, onDone){
+  let i = 0;
+  function next(){
+    if(!carPlaying) return;
+    if(i >= items.length){ onDone(); return; }
+    const it = items[i];
+    const u = new SpeechSynthesisUtterance(it.text);
+    const v = pickVoice(it.lang);
+    if(v) u.voice = v;
+    u.lang = v ? v.lang : (it.lang==='ar' ? 'ar' : 'fr-FR');
+    u.rate = it.rate || 0.95;
+    u.onend = ()=>{ i++; setTimeout(next, 350); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+function carPlayFrom(i){
+  if(carQueue.length === 0) return;
+  if(i >= carQueue.length){
+    if(document.getElementById('carLoopChk').checked){ i = 0; }
+    else { carPlaying = false; updateCarUI(); return; }
+  }
+  carIndex = i;
+  updateCarUI();
+  const p = carQueue[carIndex];
+  speakSequence([
+    {text:p.fr, lang:'fr'},
+    {text:p.ar, lang:'ar', rate:0.8},
+    {text:p.ar, lang:'ar', rate:0.72}
+  ], ()=>{
+    if(!carPlaying) return;
+    setTimeout(()=> carPlayFrom(carIndex+1), 900);
+  });
+}
+
+function toggleCarPlay(){
+  if(carQueue.length === 0) buildCarQueue(carMode);
+  carPlaying = !carPlaying;
+  if(carPlaying){
+    if(!ttsWarned){
+      ttsWarned = true;
+      showToast("🔊 Accent arabe standard approximatif, pas du darija natif — utile pour le rythme et le vocabulaire.", true);
+    }
+    carPlayFrom(carIndex);
+  } else {
+    window.speechSynthesis.cancel();
+  }
+  updateCarUI();
+}
+
+function carSkip(delta){
+  window.speechSynthesis.cancel();
+  let ni = carIndex + delta;
+  if(ni < 0) ni = 0;
+  if(ni >= carQueue.length) ni = carQueue.length - 1;
+  carIndex = ni;
+  if(carPlaying){ carPlayFrom(carIndex); } else { updateCarUI(); }
+}
+
+document.getElementById('carModeToday').onclick = ()=>{ window.speechSynthesis.cancel(); carPlaying=false; buildCarQueue('today'); };
+document.getElementById('carModeSeen').onclick = ()=>{ window.speechSynthesis.cancel(); carPlaying=false; buildCarQueue('seen'); };
+document.getElementById('carModeAll').onclick = ()=>{ window.speechSynthesis.cancel(); carPlaying=false; buildCarQueue('all'); };
+document.getElementById('carPlayBtn').onclick = toggleCarPlay;
+document.getElementById('carPrevBtn').onclick = ()=>carSkip(-1);
+document.getElementById('carNextBtn').onclick = ()=>carSkip(1);
+
+/* ---------------------------------------------------------
+   ONGLET / HEADER
+--------------------------------------------------------- */
+function updateHeader(){
+  document.getElementById('streakNum').textContent = Math.min(progress.day, 21);
+}
+function switchTab(tab){
+  document.getElementById('viewToday').classList.toggle('hidden', tab!=='today');
+  document.getElementById('viewCar').classList.toggle('hidden', tab!=='car');
+  document.getElementById('viewBrowse').classList.toggle('hidden', tab!=='browse');
+  document.getElementById('viewProgress').classList.toggle('hidden', tab!=='progress');
+  document.getElementById('tabToday').classList.toggle('active', tab==='today');
+  document.getElementById('tabCar').classList.toggle('active', tab==='car');
+  document.getElementById('tabBrowse').classList.toggle('active', tab==='browse');
+  document.getElementById('tabProgress').classList.toggle('active', tab==='progress');
+  if(tab==='browse') renderBrowse();
+  if(tab==='progress') renderMosaic();
+  if(tab!=='car'){ carPlaying = false; if(window.speechSynthesis) window.speechSynthesis.cancel(); }
+  if(tab==='car' && carQueue.length===0) buildCarQueue('seen');
+}
+document.getElementById('tabToday').onclick = ()=>switchTab('today');
+document.getElementById('tabCar').onclick = ()=>switchTab('car');
+document.getElementById('tabBrowse').onclick = ()=>switchTab('browse');
+document.getElementById('tabProgress').onclick = ()=>switchTab('progress');
+
+function render(){
+  updateHeader();
+  renderSession(Math.min(progress.day, DAYS.length + 1));
+}
+
+loadProgress();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
