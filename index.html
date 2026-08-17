@@ -717,6 +717,7 @@ function pickVoice(lang){
         || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
   }
   return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr-fr'))
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr') && !v.lang.toLowerCase().startsWith('fr-ca'))
       || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
 }
 function speakArabic(text){
