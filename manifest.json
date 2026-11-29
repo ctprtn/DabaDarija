@@ -1,7 +1,7 @@
 {
-  "name": "Daba Darija",
-  "short_name": "Daba Darija",
-  "description": "Phrases quotidiennes en darija marocain, avec transcription, traduction, vocabulaire et mode audio.",
+  "name": "Daba Al-ʿArabiyya",
+  "short_name": "Daba Arabe",
+  "description": "Phrases quotidiennes en arabe standard de presse : arabe, traduction française, notes et vocabulaire, avec lecture vocale en arabe standard.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,7 +10,17 @@
   "theme_color": "#10143A",
   "lang": "fr",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
