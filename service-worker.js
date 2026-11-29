@@ -1,8 +1,8 @@
-const CACHE_NAME = 'darija-cache-v3';
+const CACHE_NAME = 'daba-al-arabiyya-v1';
 const AUDIO_ASSETS = [];
 for(let d = 1; d <= 21; d++){
   for(let p = 1; p <= 5; p++){
-    AUDIO_ASSETS.push(`./audio/jour${d}-${p}.mp3`);
+    AUDIO_ASSETS.push(`./audio/ar${d}-${p}.mp3`);
   }
 }
 const ASSETS = [
